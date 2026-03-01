@@ -1,13 +1,26 @@
 const express = require('express');
 const dotenv = require('dotenv');
+const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
 const connectDB = require('./config/db');
+const swaggerSpec = require('./config/swagger');
 
 dotenv.config();
 connectDB();
 
 const app = express();
 
+app.use(cors({
+  origin: 'http://localhost:3001',
+  credentials: true,
+}));
+
 app.use(express.json());
+
+// Swagger UI
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customSiteTitle: 'TransitLive API Docs',
+}));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
